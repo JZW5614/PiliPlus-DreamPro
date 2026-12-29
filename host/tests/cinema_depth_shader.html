@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas width="128" height="128"></canvas>
+<script id="vs" type="x-shader">VERTEX_SOURCE</script>
+<script id="fs" type="x-shader">FRAGMENT_SOURCE</script>
+<pre id="result">RUNNING</pre>
+<script>
+const result = document.querySelector('#result');
+try {
+  const gl = document.querySelector('canvas').getContext('webgl2', {antialias: false});
+  if (!gl) throw Error('WebGL2 unavailable');
+  const program = gl.createProgram();
+  for (const [id, type] of [['vs', gl.VERTEX_SHADER], ['fs', gl.FRAGMENT_SHADER]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, document.getElementById(id).textContent.trim());
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const uniform = name => gl.getUniformLocation(program, name);
+  gl.uniform4fv(uniform('uClip[0]'), [-1,-1,0,1, 1,-1,0,1, -1,1,0,1, 1,1,0,1]);
+  gl.uniform4f(uniform('uCursor'), -1, 0, 1, 0);
+  gl.uniform4f(uniform('uSourceRect'), 0, 0, 1, 1);
+  gl.uniform4f(uniform('uDepthRect'), 0.125, 0.125, 0.75, 0.75);
+  gl.uniform1i(uniform('uPage'), 0);
+  gl.uniform1i(uniform('uDepth'), 1);
+  function texture(unit, width, height, format, internal, pixels) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, width, height, 0, format, gl.UNSIGNED_BYTE, pixels);
+  }
+  const page = new Uint8Array(128 * 128 * 4);
+  for (let i = 0; i < page.length; i += 4) {
+    page[i] = (i / 4 % 128) * 2;
+    page[i + 3] = 255;
+  }
+  texture(0, 128, 128, gl.RGBA, gl.RGBA8, page);
+  const depth = new Uint8Array(32 * 32);
+  depth.fill(255, 0, depth.length / 2);
+  texture(1, 32, 32, gl.RED, gl.R8, depth);
+  function render(warp) {
+    gl.uniform1f(uniform('uDepthWarp'), warp);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const points = [[64,40],[64,88],[64,8],[16,40]];
+    const sample = new Uint8Array(4);
+    return points.map(([x,y]) => {
+      gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sample);
+      return sample[0];
+    });
+  }
+  const flat = render(0), left = render(0.018), right = render(-0.018);
+  if (!(left[0] < flat[0] && right[0] > flat[0] &&
+        left[1] > flat[1] && right[1] < flat[1] &&
+        left[2] === flat[2] && right[2] === flat[2] &&
+        left[3] === flat[3] && right[3] === flat[3] && gl.getError() === gl.NO_ERROR)) {
+    throw Error(JSON.stringify({flat, left, right}));
+  }
+  result.textContent = 'PASS ' + JSON.stringify({flat, left, right});
+} catch (error) {
+  result.textContent = 'FAIL ' + error.message;
+}
+</script>

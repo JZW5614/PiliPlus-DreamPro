@@ -1,0 +1,14 @@
+*.apk
+*.apks
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.p12
+*.password
+*.log
+.dart_tool/
+__pycache__/
+build/
+outputs/
+work/

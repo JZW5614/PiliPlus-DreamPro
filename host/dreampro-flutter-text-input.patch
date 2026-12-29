@@ -1,0 +1,16 @@
+diff --git a/packages/flutter/lib/src/services/text_input.dart b/packages/flutter/lib/src/services/text_input.dart
+--- a/packages/flutter/lib/src/services/text_input.dart
++++ b/packages/flutter/lib/src/services/text_input.dart
+@@ -2358,5 +2358,12 @@
+   void _show() {
++    // The Dream Pro panel renders a keyboard inside its own Flutter surface.
++    if (const bool.fromEnvironment('DREAMPRO_CINEMA') &&
++        _currentControl != null &&
++        _currentControl != _PlatformTextInputControl.instance) {
++      _currentControl!.show();
++      return;
++    }
+     for (final TextInputControl control in _inputControls) {
+       control.show();
+     }
+   }
