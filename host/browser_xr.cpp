@@ -221,7 +221,7 @@ struct Probe {
         GLint origin, basis, fov, size, passthrough;
     } ambientGlowUniforms{};
     struct {
-        GLint origin, basis, fov, rect, height;
+        GLint origin, basis, fov, rect, radius, height;
     } danmakuUniforms{};
     XrInstance instance = XR_NULL_HANDLE;
     uintptr_t runtimeBase = 0;
@@ -1412,7 +1412,7 @@ void main() {
             }
             const auto uniform = [this](const char* name) { return glGetUniformLocation(danmakuProgram, name); };
             danmakuUniforms = {uniform("uOrigin"), uniform("uEyeToRoom"), uniform("uFov"),
-                uniform("uSourceRect"), uniform("uBandHeight")};
+                uniform("uSourceRect"), uniform("uRadius"), uniform("uBandHeight")};
             glUseProgram(danmakuProgram);
             glUniform1i(uniform("uPage"), 0);
         }
@@ -1427,7 +1427,9 @@ void main() {
         glUniformMatrix3fv(u.basis, 1, GL_FALSE, basis.data());
         setFov(u.fov, view.fov);
         glUniform4fv(u.rect, 1, rect.data());
-        glUniform1f(u.height, (2.55f * 6.2831853f) * cinemaDanmakuRows / producerW);
+        constexpr float radius = 4.0f;
+        glUniform1f(u.radius, radius);
+        glUniform1f(u.height, (radius * 6.2831853f) * cinemaDanmakuRows / producerW);
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
 

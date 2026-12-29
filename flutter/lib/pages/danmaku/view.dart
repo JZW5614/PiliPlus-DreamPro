@@ -54,6 +54,8 @@ class _PlDanmakuState extends State<PlDanmaku> {
     );
     if (!dreamProCinema || widget.notFullscreen) return option;
     return option.copyWith(
+      fontSize: widget.spatial ? option.fontSize * 0.65 : option.fontSize,
+      strokeWidth: widget.spatial ? option.strokeWidth * 0.65 : option.strokeWidth,
       area: widget.spatial
           ? math.min(option.area * 3, 1.0)
           : math.min(option.area, 0.25),

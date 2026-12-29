@@ -12,16 +12,16 @@ uniform vec3 uOrigin;
 uniform mat3 uEyeToRoom;
 uniform vec4 uFov;
 uniform vec4 uSourceRect;
+uniform float uRadius;
 uniform float uBandHeight;
 
 void main() {
-    const float radius = 2.55;
     const float turn = 6.28318530718;
     vec3 ray = normalize(uEyeToRoom * vec3(mix(uFov.xz, uFov.yw, uv), -1.0));
     float a = dot(ray.xz, ray.xz);
     if (a < 1e-5) discard;
     float b = dot(uOrigin.xz, ray.xz);
-    float c = dot(uOrigin.xz, uOrigin.xz) - radius * radius;
+    float c = dot(uOrigin.xz, uOrigin.xz) - uRadius * uRadius;
     float discriminant = b * b - a * c;
     if (discriminant <= 0.0) discard;
     float root = sqrt(discriminant);

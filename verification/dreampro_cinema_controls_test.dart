@@ -624,7 +624,7 @@ void main() {
   });
 
   testWidgets(
-    'video switches and projection fit the dock at double text scale',
+    'top-level video switches and projection fit the dock at double text scale',
     (tester) async {
       _viewport(tester);
       var vr = false;
@@ -644,6 +644,7 @@ void main() {
                   position: Duration.zero,
                   onSeek: (_) {},
                   onReturnToPicker: () {},
+                  onVideoFitChanged: (_) {},
                   vrEnabled: vr,
                   onVrChanged: (value) => update(() => vr = value),
                   vrFormat: format,
@@ -658,10 +659,17 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      for (final label in ['VR 模式', '空间弹幕']) {
+        final control = find.text(label).hitTestable();
+        expect(control, findsOneWidget, reason: label);
+        await tester.tap(control);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('视频').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text('VR 模式'), findsNothing);
+      expect(find.text('空间弹幕'), findsNothing);
       for (final label in [
-        '视频',
-        'B站 VR',
-        '空间弹幕',
         'VR180',
         'VR360',
         '左右眼',

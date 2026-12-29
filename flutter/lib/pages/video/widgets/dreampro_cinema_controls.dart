@@ -442,13 +442,19 @@ class _DreamProCinemaControlsState extends State<DreamProCinemaControls> {
             child: Text(quality.shortDesc),
           ),
         ),
-      if (widget.onVideoFitChanged != null ||
-          widget.onVrChanged != null ||
-          widget.onSpatialDanmakuChanged != null)
+      if (widget.onVrChanged != null)
+        CinemaFeatureSwitch('VR 模式', widget.vrEnabled, widget.onVrChanged),
+      if (widget.onSpatialDanmakuChanged != null)
+        CinemaFeatureSwitch(
+          '空间弹幕',
+          widget.spatialDanmakuEnabled,
+          widget.onSpatialDanmakuChanged,
+        ),
+      if (widget.vrEnabled
+          ? widget.onVrFormatChanged != null
+          : widget.onVideoFitChanged != null)
         TextButton.icon(
-          style: _rateButtonStyle(
-            widget.vrEnabled || widget.spatialDanmakuEnabled,
-          ),
+          style: _rateButtonStyle(false),
           icon: const Icon(Icons.fit_screen_rounded),
           label: const Text('视频'),
           onPressed: _changingQuality ? null : () => _show(.video),
@@ -539,14 +545,6 @@ class _DreamProCinemaControlsState extends State<DreamProCinemaControls> {
   Widget _videoChoices() => _choices(
     close: () => _show(.transport),
     choices: [
-      if (widget.onVrChanged != null)
-        CinemaFeatureSwitch('B站 VR', widget.vrEnabled, widget.onVrChanged),
-      if (widget.onSpatialDanmakuChanged != null)
-        CinemaFeatureSwitch(
-          '空间弹幕',
-          widget.spatialDanmakuEnabled,
-          widget.onSpatialDanmakuChanged,
-        ),
       if (widget.vrEnabled && widget.onVrFormatChanged != null) ...[
         TextButton(
           style: _rateButtonStyle(true),

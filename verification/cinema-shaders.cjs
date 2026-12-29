@@ -89,7 +89,8 @@ function run(shaders) {
   const dm = use(shaders.danmaku);
   gl.bindTexture(gl.TEXTURE_2D, sbs);
   gl.uniform4f(dm('uSourceRect'), 0, 0, 1, 1);
-  gl.uniform1f(dm('uBandHeight'), 1);
+  gl.uniform1f(dm('uRadius'), 4);
+  gl.uniform1f(dm('uBandHeight'), 4 * Math.PI * 2 * 480 / 3664);
   gl.uniform3f(dm('uOrigin'), 0, 0, 0);
   gl.uniform4f(dm('uFov'), -1, 1, 0.1, 0.2);
   gl.uniformMatrix3fv(dm('uEyeToRoom'), false, toRight);
